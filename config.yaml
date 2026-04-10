@@ -1,0 +1,90 @@
+model:
+  name: "Prithvi_Global_fieldboundary"
+  n_channel: 6
+  n_class: 3
+  encoder_embed_dim: 1280 #1024
+  dec_embed_dim: 512
+  dropout_rate: 0.5 #0.2
+  arch: "prithvi"
+
+device_name: "cuda"
+
+n_iteration: 50
+
+prithvi_model_new_weight: "./Prithvi_EO_V2_600M.pt" #"./Prithvi_EO_V2_300M.pt"
+
+training:
+  train_batch_size: 5# 10
+  learning_rate: 0.0001
+  shuffle: True
+  subset: 1
+
+  optimizer:
+    name: "AdamW"
+    params:
+      lr: 0.0001
+  freeze_backbone: False
+
+  scheduler:
+    name: "StepLR"
+    params:
+      step_size: 10
+      gamma: 0.9
+
+
+validation:
+  val_batch_size: 3 #5 #1
+  shuffle: False
+
+inference:
+  inference_batch_size: 1
+  shuffle: False
+  pred_outdir:  /home/airg/rabedi/3rd_paper_cat_data_assess/exp_1_tloss/exp_1_tloss/results/pred
+  prithvi_finetune_weight: /home/airg/rabedi/3rd_paper_cat_data_assess/exp_1_tloss/results/checkpoint_100_p.pth
+
+
+data:
+  #input: ['S1', 'S2']
+  dataset_name: data
+  n_frame: 1
+  n_time_steps: 1
+  data_dir: /home/airg/rabedi/fieldmapper/
+  train_csv_path: /home/airg/rabedi/3rd_paper_cat_data_assess/exp_1_tloss/4000_train.csv
+  val_csv_path: /home/airg/rabedi/3rd_paper_cat_data_assess/exp_1_tloss/4000_val.csv
+  
+  apply_normalization: True
+  global_stats:
+    # Global
+    # mean: [868.2376810422495, 1028.534680515445, 1166.8491259714763, 2566.4577832682603, 0.560406483845382, 1.3034837386765958]
+    # std: [61.93479195093866, 70.07823258983076, 100.12011300718301, 163.35912715167973, 0.05817471520916319, 0.1498276803438446]
+    # Global_4000
+    mean: [869.455853487489, 1029.0914724548597, 1164.9561483066861, 2571.6073216406776, 0.5625227668828049, 1.3171587142564245]
+    std: [61.821030203169684, 69.87974414442081, 99.7892168954791, 162.97802710425475, 0.05819435250887257, 0.15122670531069554]
+
+
+  
+  input_size: [1, 224, 224]
+  patch_size: [1, 14, 14] #[1, 16, 16]
+  transformations:
+  - v_flip
+  - h_flip
+  - d_flip
+  - rotate
+ 
+Loss: "LocallyWeightedTverskyFocalLoss"
+class_weights:  [
+  # 0.2,  # non field
+  # 0.3,  # field
+  # 0.5   # boundary
+
+    # 0.2, 0.4, 0.4
+    
+  0.033800350020477585, 0.14026072627549854, 0.8259389237040239
+  ]
+
+ignore_index: -100
+
+output_dir: "/home/airg/rabedi/3rd_paper_cat_data_assess/exp_1_tloss/results/"
+
+logging:
+checkpoint_dir: "/home/airg/rabedi/3rd_paper_cat_data_assess/exp_1_tloss/results/checkpoint_100_p.pth"

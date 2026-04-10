@@ -1,0 +1,24 @@
+name: prithvi_2
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pyyaml
+  - pytorch>=2.0.0
+  - torchvision
+  - xarray
+  - bottleneck
+  - timm
+  - einops
+  - yacs
+  - affine
+  - tqdm
+  - wandb
+  - pillow
+  - rioxarray
+  - geopandas
+  - pandas
+  - matplotlib
+  - scipy
+  - ipython

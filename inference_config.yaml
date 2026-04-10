@@ -1,0 +1,73 @@
+model:
+  name: "Prithvi_Global_fieldboundary"
+  n_channel: 6
+  n_class: 3
+  encoder_embed_dim: 1024
+  dec_embed_dim: 512
+  dropout_rate: 0.5
+  arch: "prithvi"
+
+device_name: "cuda"
+
+n_iteration: 50
+
+prithvi_model_new_weight: "./Prithvi_EO_V2_300M.pt"
+
+
+training:
+  train_batch_size: 10
+  learning_rate: 0.0001
+  shuffle: True
+  subset: 1
+
+  optimizer:
+    name: "AdamW"
+    params:
+      lr: 0.0001
+       
+
+  scheduler:
+    name: "StepLR"
+    params:
+      step_size: 10
+      gamma: 0.9
+
+
+validation:
+  val_batch_size: 5
+  shuffle: False
+
+inference:
+  inference_batch_size: 1
+  shuffle: False
+  pred_outdir: /home/airg/rabedi/3rd_paper_cat_data_assess/exp_1_tloss/results/inference_pred/
+  prithvi_finetune_weight: /home/airg/rabedi/3rd_paper_cat_data_assess/exp_1_tloss/results/best_checkpoint.pt
+
+
+data:
+  #input: ['S1', 'S2']
+  dataset_name: data
+  n_frame: 1
+  n_time_steps: 1
+  data_dir: /home/airg/rabedi/fieldmapper/
+  inference_csv_path: /home/airg/rabedi/3rd_paper_cat_data_assess/exp_1_tloss/4000_test.csv
+  train_csv_path: 
+  val_csv_path: 
+  apply_normalization: True
+  global_stats:
+    mean: [844.964847258592, 1017.8973308456848, 1203.0139191590104, 2468.0773355145907, 0.5199755058162937, 1.0422272680441644]
+    std: [64.1081773834467, 73.87029718302941, 106.44178793706601, 170.63993381688275, 0.05779955025293529, 0.1230997112127505]
+   
+  input_size: [1, 224, 224]
+  patch_size: [1, 16, 16]
+  transformations:
+  - v_flip
+  - h_flip
+  - d_flip
+  - rotate
+ 
+ignore_index: -100
+
+output_dir: ""
+logging:
+checkpoint_dir: ""
